@@ -36,7 +36,7 @@ export const theme5: Theme = {
       title: "1. La préparation avant match",
       content: [
         "La préparation d'un arbitre commence bien avant son arrivée sur le terrain : connaissance du contexte de la rencontre (enjeu sportif, historique entre les deux équipes, éventuels antécédents de tension), vérification de sa condition physique et mentale, et arrivée suffisamment en avance pour effectuer sereinement les vérifications d'usage (au moins 30 à 45 minutes avant l'heure de coup d'envoi selon les recommandations FFBB).",
-        "Sur le plan mental, il est recommandé de se fixer quelques repères de vigilance particuliers selon le contexte (par exemple, une attention accrue sur les fautes antisportives si le match est identifié comme à risque, ou sur le respect des temps de jeu si l'enjeu sportif est important en fin de saison).",
+        "Sur le plan mental, il est recommandé de se fixer quelques repères de vigilance particuliers selon le contexte (par exemple, une attention accrue sur les fautes disruptives et flagrantes — anciennement « fautes antisportives » — si le match est identifié comme à risque, ou sur le respect des temps de jeu si l'enjeu sportif est important en fin de saison).",
         "La coordination avec le partenaire d'arbitrage (dans le système à deux officiels) doit également être anticipée : échange rapide sur les points de vigilance, rappel des mécanismes de communication non-verbale, et répartition claire des responsabilités avant même le début du match.",
       ],
       retainBox: {
@@ -80,7 +80,7 @@ export const theme5: Theme = {
       title: "4. La gestion des conflits",
       content: [
         "Lorsqu'un conflit ouvert éclate (altercation entre joueurs, confrontation joueur-entraîneur adverse, échauffourée generale), l'arbitre doit immédiatement siffler l'arrêt de jeu, séparer physiquement (ou faire séparer par les autres joueurs et le staff) les protagonistes, et sécuriser la zone avant toute analyse de la situation.",
-        "La priorité absolue est la sécurité : aucune sanction ne doit être prononcée tant que la situation physique n'est pas stabilisée. Une fois le calme revenu, l'arbitre principal, éventuellement en concertation avec son partenaire et la table de marque, reconstitue les faits (qui a initié le contact, qui a répondu, gravité des gestes) avant d'attribuer les sanctions disciplinaires adéquates (fautes techniques, antisportives, disqualifiantes selon la gravité).",
+        "La priorité absolue est la sécurité : aucune sanction ne doit être prononcée tant que la situation physique n'est pas stabilisée. Une fois le calme revenu, l'arbitre principal, éventuellement en concertation avec son partenaire et la table de marque, reconstitue les faits (qui a initié le contact, qui a répondu, gravité des gestes) avant d'attribuer les sanctions disciplinaires adéquates (faute technique, disruptive, flagrante ou disqualifiante selon la gravité — voir thème 3).",
         "En cas de bagarre généralisée impliquant plusieurs joueurs des deux bancs, le règlement prévoit des sanctions spécifiques pouvant aller jusqu'à l'exclusion de plusieurs joueurs, voire l'arrêt définitif de la rencontre dans les cas les plus graves, avec transmission d'un rapport détaillé à la commission de discipline compétente.",
         "Après un conflit, l'arbitre doit reprendre le jeu avec fermeté et sérénité, sans se laisser gagner par l'émotion de l'incident, afin de rassurer l'ensemble des acteurs sur sa capacité à garder le contrôle de la rencontre.",
       ],

@@ -16,6 +16,19 @@ export interface RetainBox {
   content: string;
 }
 
+// Encadré "Nouvelle règle" : changement de règlement applicable à partir du 1er octobre 2026.
+export interface NewRuleBox {
+  article: string;
+  motif: string;
+  points: string[];
+}
+
+// Image illustrative (ex : planches officielles de gestuelle FIBA), stockée dans /public.
+export interface ChapterImage {
+  src: string;
+  caption: string;
+}
+
 export interface CaseStudy {
   title: string;
   situation: string;
@@ -32,6 +45,8 @@ export interface Chapter {
   id: string;
   title: string;
   content: string[]; // paragraphs / html-ish markdown-lite lines
+  newRuleBoxes?: NewRuleBox[]; // changements de règles 2026-2027
+  images?: ChapterImage[]; // planches / illustrations officielles
   retainBox?: RetainBox;
 }
 

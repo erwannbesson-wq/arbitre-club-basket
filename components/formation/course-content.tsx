@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Circle, Lightbulb, ListChecks, HelpCircle } from "lucide-react";
+import Image from "next/image";
+import { CheckCircle2, Circle, Lightbulb, ListChecks, HelpCircle, Sparkles } from "lucide-react";
 import { Theme } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { markChapterReadDb, getChaptersReadForTheme } from "@/lib/actions";
@@ -73,6 +74,47 @@ export function CourseContent({ theme }: { theme: Theme }) {
               {chapter.content.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
+              {chapter.newRuleBoxes && chapter.newRuleBoxes.length > 0 && (
+                <div className="not-prose space-y-4 mt-4">
+                  {chapter.newRuleBoxes.map((nr, i) => (
+                    <div key={i} className="rounded-xl border-l-4 border-blue-600 bg-blue-50 p-4">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Sparkles className="h-4 w-4 text-blue-700 shrink-0" />
+                        <p className="font-bold text-blue-800 text-sm">
+                          Nouvelle règle — applicable à partir du 1er octobre 2026 ({nr.article})
+                        </p>
+                      </div>
+                      <p className="text-xs italic text-slate-500 mb-2">{nr.motif}</p>
+                      <ul className="space-y-1.5">
+                        {nr.points.map((pt, j) => (
+                          <li key={j} className="text-sm text-slate-700 flex gap-2">
+                            <span className="text-blue-600 shrink-0">•</span>
+                            {pt}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {chapter.images && chapter.images.length > 0 && (
+                <div className="not-prose grid sm:grid-cols-2 gap-4 mt-4">
+                  {chapter.images.map((img, i) => (
+                    <figure key={i} className="rounded-xl border border-border overflow-hidden bg-white">
+                      <Image
+                        src={img.src}
+                        alt={img.caption}
+                        width={800}
+                        height={1130}
+                        className="w-full h-auto"
+                      />
+                      <figcaption className="text-xs text-slate-500 p-3 border-t border-border">
+                        {img.caption}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
               {chapter.retainBox && (
                 <div className="not-prose rounded-xl border-l-4 border-primary bg-orange-50 p-4 mt-4 flex gap-3">
                   <Lightbulb className="h-5 w-5 text-primary shrink-0 mt-0.5" />

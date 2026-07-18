@@ -11,14 +11,15 @@ export const theme3: Theme = {
   level: "Intermédiaire",
   wordCountApprox: 2900,
   intro:
-    "C'est le cœur technique du métier d'arbitre : distinguer une violation d'une faute, qualifier correctement une faute personnelle, technique, antisportive ou disqualifiante, et appliquer la sanction juste. Une erreur de qualification peut totalement dénaturer une rencontre. Ce module détaille l'ensemble des violations de temps et de manipulation du ballon (marcher, reprise de dribble, 3/5/8/24 secondes) ainsi que les quatre grandes catégories de fautes prévues par le règlement FIBA, avec leurs conséquences précises sur le déroulement du jeu.",
+    "C'est le cœur technique du métier d'arbitre : distinguer une violation d'une faute, qualifier correctement une faute personnelle, technique, disruptive, flagrante ou disqualifiante, et appliquer la sanction juste. Une erreur de qualification peut totalement dénaturer une rencontre. Ce module détaille l'ensemble des violations de temps et de manipulation du ballon (marcher, reprise de dribble, 3/5/8/24 secondes) ainsi que les grandes catégories de fautes prévues par le règlement FIBA, avec leurs conséquences précises sur le déroulement du jeu. Il intègre la refonte majeure des fautes graves applicable à partir de la saison 2026-2027.",
   objectives: [
     "Distinguer clairement une violation d'une faute",
     "Identifier et sanctionner un marcher et une reprise de dribble",
     "Maîtriser les règles des 3, 5, 8 et 24 secondes",
+    "Reconnaître l'action de tir (AOS) pour qualifier une faute sur tireur",
     "Qualifier une faute personnelle et connaître ses conséquences",
-    "Reconnaître une faute technique et appliquer la procédure adéquate",
-    "Distinguer une faute antisportique d'une faute disqualifiante",
+    "Reconnaître une faute technique (catégorie 1 ou 2) et appliquer la procédure adéquate",
+    "Distinguer une faute disruptive d'une faute flagrante et d'une faute disqualifiante",
     "Comprendre les sanctions cumulées (fautes d'équipe, disqualification, exclusion)",
   ],
   summary: [
@@ -29,10 +30,11 @@ export const theme3: Theme = {
     "5. La règle des 5 secondes",
     "6. La règle des 8 secondes",
     "7. La règle des 24 secondes",
-    "8. La faute personnelle",
-    "9. La faute technique",
-    "10. La faute antisportive",
-    "11. La faute disqualifiante",
+    "8. L'action de tir (AOS)",
+    "9. La faute personnelle",
+    "10. Les fautes techniques",
+    "11. Les fautes graves : disruptive et flagrante",
+    "12. La faute disqualifiante",
     "Cas pratiques",
     "Exercices et quiz",
   ],
@@ -56,7 +58,7 @@ export const theme3: Theme = {
       title: "2. Le marcher (marching violation)",
       content: [
         "Le marcher se produit lorsqu'un joueur en possession du ballon, sur une surface de jeu, se déplace illégalement avec un ou les deux pieds au-delà des limites autorisées par les règles de pivot. Le concept clé est le « pied de pivot » : une fois établi (au moment de l'arrêt), ce pied ne peut plus être levé et reposé au sol tant que le joueur n'a pas lâché le ballon (passe ou tir).",
-        "Depuis les clarifications FIBA sur le « gather step » (temps de rassemblement), un joueur qui attrape le ballon en mouvement dispose de deux appuis supplémentaires avant de devoir dribbler, passer ou tirer, ce qui a complexifié l'appréciation visuelle du marcher pour les arbitres, en particulier sur les phases de pénétration rapide.",
+        "Précision officielle (Règle 5) : quand un joueur attrape le ballon en mouvement ou en fin de dribble, il peut faire 2 pas pour s'arrêter, passer ou tirer. Le 1er pas est fait quand un pied (ou les deux) touche le sol après la prise de contrôle du ballon ; le 2e pas est fait quand l'autre pied touche le sol (ou les deux simultanément). Le joueur doit lâcher le ballon avant que le 2e pas ne soit posé pour amorcer un nouveau dribble — c'est ce qu'on appelle familièrement le « gather step ».",
         "L'arbitre doit observer précisément le moment où le joueur prend le contrôle du ballon (le moment du « gather ») pour déterminer combien d'appuis lui sont encore autorisés. Un marcher est souvent plus facile à détecter lorsqu'un joueur glisse ou traîne le pied de pivot au sol, ou lorsqu'il change de pied de pivot en cours d'action.",
         "La sanction est une perte de balle : remise en jeu pour l'équipe adverse au point le plus proche de l'infraction (hors zone interdite derrière le panneau).",
       ],
@@ -75,10 +77,19 @@ export const theme3: Theme = {
         "Un dribble légal peut être interrompu par un contact de l'adversaire (contre, déviation) sans que cela constitue la fin du dribble : le joueur peut alors reprendre normalement son dribble, ce n'est pas une violation.",
         "La sanction, comme pour le marcher, est la perte du ballon au profit de l'équipe adverse.",
       ],
+      newRuleBoxes: [
+        {
+          article: "Art. 24.2 — Dribble",
+          motif: "La formulation précédente pouvait être interprétée de façon incohérente selon les arbitres ; la nouvelle version liste clairement les 3 seules situations où un joueur peut redribbler.",
+          points: [
+            "Un joueur ne peut pas dribbler une seconde fois après la fin de son premier dribble, sauf s'il a perdu le contrôle d'un ballon vivant pour l'une de ces raisons précises : il tire au panier ; le ballon est touché par un adversaire ; sur une passe ou un ballon échappé, le ballon touche ou est touché par un autre joueur.",
+          ],
+        },
+      ],
       retainBox: {
         title: "À retenir",
         content:
-          "Une fois le dribble terminé (contrôle établi), impossible de redribbler sans passe, tir, ou contact adverse ayant fait perdre le contrôle du ballon.",
+          "Une fois le dribble terminé (contrôle établi), impossible de redribbler sauf : tir tenté, ballon touché par un adversaire, ou ballon touché par un autre joueur sur passe/ballon échappé.",
       },
     },
     {
@@ -140,63 +151,109 @@ export const theme3: Theme = {
       },
     },
     {
+      id: "action-de-tir",
+      title: "8. L'action de tir (AOS)",
+      content: [
+        "Pour bien qualifier une faute sur tireur (voir chapitres suivants), l'arbitre doit savoir précisément reconnaître quand un joueur est « en action de tir ».",
+        "Il n'existe aucun rapport entre le nombre de pas légaux effectués et l'action de tir. Si, après avoir subi une faute pendant une action de tir, le joueur fait une passe ou change complètement de direction/action, il n'est plus considéré en action de tir.",
+      ],
+      newRuleBoxes: [
+        {
+          article: "Art. 15 — Joueur en action de tir (AOS)",
+          motif: "Une définition plus précise du mouvement continu et de l'action de tir était nécessaire, car les joueurs manipulent de plus en plus les situations pour provoquer des fautes sur tir.",
+          points: [
+            "Tir en suspension ou autre tir en mouvement : l'action de tir commence quand le joueur entame le mouvement des épaules et du ballon vers le haut en direction du panier adverse ; elle se termine quand le ballon quitte la ou les main(s) du joueur (ou quand une action de tir entièrement nouvelle commence), et pour un tireur en l'air, quand ses deux pieds sont revenus au sol.",
+            "Pénétration vers le panier (drive) : l'action de tir commence quand le joueur a saisi le ballon (à l'issue d'un dribble ou d'une réception en l'air) et poursuit le mouvement de tir précédant le lâcher du ballon ; elle se termine dans les mêmes conditions que ci-dessus.",
+            "Pour être en action de tir, le joueur doit normalement se trouver dans sa zone avant (exception : fin de quart-temps/prolongation ou expiration des 24 secondes, où l'action de tir commence dès la prise de contrôle du ballon, où que soit le joueur sur le terrain).",
+          ],
+        },
+      ],
+      retainBox: {
+        title: "À retenir",
+        content:
+          "L'action de tir commence au mouvement vers le panier (tir en suspension) ou dès la prise de contrôle du ballon en fin de pénétration, et se termine quand le ballon quitte les mains du joueur (ou pieds au sol pour un tireur en l'air).",
+      },
+    },
+    {
       id: "faute-personnelle",
-      title: "8. La faute personnelle",
+      title: "9. La faute personnelle",
       content: [
         "Une faute personnelle est un contact illégal entre deux adversaires pouvant survenir en attaque comme en défense : blocage illégal, poussette, tenue de maillot, charge offensive, main tenue, etc. Elle est individuellement attribuée au joueur fautif et comptabilisée dans son capital de fautes personnelles (5 fautes = exclusion en FIBA senior, sauf variantes selon compétitions).",
-        "Elle est également comptabilisée comme faute d'équipe sur la période en cours : à partir de la 5e faute d'équipe dans un quart-temps, chaque faute personnelle supplémentaire de la défense (dite « faute de bonus » ou « situation de bonus ») donne lieu à des lancers francs pour l'attaquant, même en l'absence de tir.",
+        "Terminologie officielle : on parle de « situation de sanction de fautes d'équipe », et non de « bonus » (terme NBA/NCAA absent du règlement FIBA). Une équipe est en situation de sanction dès qu'elle a commis 4 fautes d'équipe dans le quart-temps : la 5e faute d'équipe (et toutes les suivantes) donne des lancers francs, même hors action de tir. Note FFBB : pour les rencontres jouées en 2x20 minutes, cette situation s'applique après la 7e faute d'équipe de la mi-temps.",
         "Sur une faute commise pendant un tir réussi, le panier est validé et un lancer franc supplémentaire est accordé. Sur une faute pendant un tir manqué, 2 ou 3 lancers francs sont accordés selon la zone de tir (2 points ou 3 points).",
         "L'arbitre doit qualifier précisément le type de contact (main, corps, bras) pour appliquer la sanction exacte et utiliser le bon signal gestuel (voir thème 4).",
       ],
       retainBox: {
         title: "À retenir",
         content:
-          "5 fautes personnelles = exclusion du joueur (FIBA senior). À partir de la 5e faute d'équipe sur la période, chaque faute défensive supplémentaire entraîne des lancers francs (situation de bonus).",
+          "5 fautes personnelles = exclusion du joueur (FIBA senior). Dès la 5e faute d'équipe sur la période (« situation de sanction de fautes d'équipe », pas « bonus »), chaque faute défensive supplémentaire entraîne des lancers francs.",
       },
     },
     {
       id: "faute-technique",
-      title: "9. La faute technique",
+      title: "10. Les fautes techniques",
       content: [
         "La faute technique sanctionne un comportement antisportif sans contact physique avec un adversaire : contestation véhémente d'une décision, langage injurieux, geste déplacé, retard délibéré du jeu, ou non-respect des procédures (entrée sur le terrain sans autorisation, par exemple).",
-        "Elle peut être sifflée à l'encontre d'un joueur, d'un remplaçant, d'un entraîneur ou d'un membre du banc. Elle entraîne systématiquement 2 lancers francs pour l'équipe adverse (1 lancer franc dans certaines compétitions jeunes) suivis de la reprise du jeu au point où il avait été interrompu, avec possession accordée à l'équipe non fautive dans la plupart des configurations.",
-        "Deux fautes techniques cumulées par la même personne dans un même match entraînent automatiquement son exclusion (disqualification) de la rencontre.",
+        "Elle peut être sifflée à l'encontre d'un joueur, d'un remplaçant, d'un entraîneur ou d'un membre du banc. Elle entraîne 1 seul lancer-franc pour l'équipe adverse, suivi de la reprise du jeu par l'équipe qui avait (ou devait avoir) le contrôle du ballon au moment où la faute technique a été sifflée (Règle 6).",
         "L'arbitre doit rester factuel et mesuré dans l'attribution d'une faute technique : elle sanctionne un comportement, pas une simple contestation raisonnable et respectueuse d'une décision (voir thème 6 sur la gestion de l'autorité).",
+      ],
+      newRuleBoxes: [
+        {
+          article: "Art. 36 — Faute technique",
+          motif: "L'ancienne règle de disqualification (2 fautes techniques, ou 2 antisportives, ou 1 de chaque) était jugée trop sévère. Les fautes techniques sont désormais réparties en deux catégories selon leur gravité.",
+          points: [
+            "Catégorie 1 (compte pour la disqualification du match) : comportement irrespectueux envers arbitres/officiels/adversaires, langage ou gestes offensants envers le public, provocation d'un adversaire, gêner la vision d'un adversaire, balancer excessivement les coudes, simuler une faute.",
+            "Catégorie 2 (ne compte pas pour la disqualification) : retarder le jeu (toucher le ballon après un panier, retarder une remise en jeu ou un lancer-franc, arriver en retard sur le terrain), se suspendre à l'anneau sans raison valable, goaltending d'un défenseur sur le dernier lancer-franc.",
+            "Un joueur est disqualifié après 2 fautes techniques de catégorie 1, ou 2 fautes flagrantes (voir chapitre suivant), ou 1 faute technique de catégorie 1 + 1 faute flagrante.",
+            "Un entraîneur principal est disqualifié après 2 fautes techniques de catégorie 1 « C » (comportement personnel), ou 3 fautes techniques de catégorie 1 (toutes « B », ou l'une d'elles « C ») venant du banc.",
+          ],
+        },
       ],
       retainBox: {
         title: "À retenir",
         content:
-          "Faute technique = comportement antisportif sans contact. 2 lancers francs + possession. Deux fautes techniques cumulées = exclusion automatique.",
+          "Faute technique = comportement antisportif sans contact. 1 seul lancer franc + reprise par l'équipe qui avait le ballon. À partir du 1er octobre 2026 : catégorie 1 (compte pour la disqualification) et catégorie 2 (ne compte pas).",
       },
     },
     {
       id: "faute-antisportive",
-      title: "10. La faute antisportive",
+      title: "11. Les fautes graves : de la faute antisportive aux fautes disruptive et flagrante",
       content: [
-        "Une faute antisportive est un contact illégal jugé excessif, disproportionné, ou commis sans réelle intention de jouer le ballon (par exemple : une faute délibérée par-derrière sur un joueur en position de marquer facilement, un coup porté avec une intensité disproportionnée par rapport à l'enjeu du jeu).",
-        "Elle entraîne toujours 2 lancers francs (ou 3 si le contact intervient pendant une tentative de tir à 3 points) suivis de la possession du ballon en zone avant pour l'équipe non fautive, quelle que soit l'issue des lancers francs — une sanction nettement plus lourde qu'une faute personnelle classique.",
-        "Deux fautes antisportives cumulées par le même joueur entraînent son exclusion automatique de la rencontre.",
-        "L'arbitre doit distinguer la faute antisportive d'une faute personnelle dure mais légitime dans l'action de jeu : le critère central est l'intention de jouer réellement le ballon et la proportionnalité du contact avec la situation de jeu.",
+        "Règle en vigueur jusqu'au 30 septembre 2026 : une faute antisportive est un contact illégal jugé excessif, disproportionné, ou commis sans réelle intention de jouer le ballon (par exemple : une faute délibérée par-derrière sur un joueur en position de marquer facilement, ou un contact dur et excessif dans une tentative de jouer le ballon). Elle entraîne 2 lancers francs (3 si le contact intervient sur un tir à 3 points manqué) suivis de la possession en zone avant pour l'équipe non fautive. Deux fautes antisportives cumulées par le même joueur entraînent son exclusion automatique.",
+        "Comment faire la différence sur le terrain ? Posez-vous la question : le contact est-il seulement gênant/tactique (pas de réelle violence, juste pour casser une transition) → faute disruptive. Le contact est-il dangereux, dur, disproportionné ou clairement hors de toute action de jeu légitime → faute flagrante. C'est le même exercice d'appréciation qu'avant (l'ancienne « faute antisportive »), mais il faut désormais choisir entre deux niveaux de gravité au lieu d'un seul.",
+      ],
+      newRuleBoxes: [
+        {
+          article: "Art. 37 et 38 — Faute disruptive et faute flagrante (remplacent la faute antisportive)",
+          motif: "L'ancienne règle de disqualification (2 fautes antisportives, ou 2 techniques, ou 1 de chaque) était jugée trop sévère. La notion de « faute antisportive » disparaît du règlement et est remplacée par deux fautes bien distinctes, selon la gravité réelle du contact.",
+          points: [
+            "FAUTE DISRUPTIVE (faute d'interruption du jeu) — la moins grave, ne compte PAS pour la disqualification du match. Elle concerne : un contact inutile d'un défenseur pour arrêter une contre-attaque sans chercher à jouer le ballon (jusqu'au début de l'action de tir de l'attaquant) ; un contact inutile pour arrêter le chrono de jeu/des tirs en fin de période ; un contact illégal par-derrière ou latéralement sur un joueur qui progresse seul vers le panier.",
+            "Sanction de la faute disruptive : comptée comme faute d'équipe, lancers francs accordés au joueur fautif (2 si hors tir ; le panier compte + 1 lancer-franc s'il est marqué pendant l'action de tir ; 2 ou 3 lancers-francs si le tir est manqué), suivis d'une remise en jeu en zone avant, côté opposé à la table.",
+            "FAUTE FLAGRANTE — la plus grave, COMPTE pour la disqualification du match (comme l'ancienne faute antisportive la plus sévère). Elle concerne : une action non-légitime de basketball (avec ou sans ballon) ; un acte imprudent, violent ou dangereux pouvant blesser un adversaire ; un contact excessif et dur dans une tentative de jouer le ballon ou l'adversaire.",
+            "Sanction de la faute flagrante : identique à la faute disruptive en lancers francs, mais un joueur est disqualifié dès sa 2e faute flagrante (ou 1 faute flagrante + 1 faute technique de catégorie 1).",
+            "Nouveaux marquages sur la feuille de marque : DI (faute disruptive), FL (faute flagrante). Toute faute comptant pour la disqualification du match est désormais entourée d'un cercle sur la feuille de marque, pour plus de clarté.",
+          ],
+        },
       ],
       retainBox: {
-        title: "À retenir",
+        title: "À retenir (à partir du 1er octobre 2026)",
         content:
-          "Faute antisportive = contact excessif ou sans intention de jouer le ballon. 2 ou 3 lancers francs + possession. Deux fautes antisportives cumulées = exclusion.",
+          "La faute antisportive n'existe plus : elle est remplacée par la faute disruptive (moins grave, ne compte pas pour la disqualification, marquage DI) et la faute flagrante (grave, compte pour la disqualification, marquage FL). Le nombre de lancers francs reste calculé de la même façon que l'ancienne faute antisportive.",
       },
     },
     {
       id: "faute-disqualifiante",
-      title: "11. La faute disqualifiante",
+      title: "12. La faute disqualifiante",
       content: [
-        "La faute disqualifiante sanctionne un comportement d'une extrême gravité : geste violent, comportement antisportif flagrant, propos ou gestes discriminatoires, agression envers un officiel, un joueur ou un spectateur. Elle entraîne l'exclusion immédiate et définitive de la personne concernée pour le reste de la rencontre.",
-        "Elle s'accompagne de 2 lancers francs pour l'équipe adverse et de la possession du ballon, comme pour une faute antisportive, mais sans possibilité de retour en jeu pour la personne exclue, qui doit quitter l'enceinte de jeu (vestiaires) sous escorte si nécessaire.",
-        "Une faute disqualifiante peut être signalée par n'importe quel arbitre de la rencontre, y compris rétroactivement dans certains cas de comportement gravissime constaté après coup par le biais d'un rapport disciplinaire transmis à la commission compétente.",
+        "La faute disqualifiante sanctionne un comportement d'une extrême gravité : geste violent, propos ou gestes discriminatoires, agression envers un officiel, un joueur ou un spectateur. Elle entraîne l'exclusion immédiate et définitive de la personne concernée pour le reste de la rencontre. Ce type de faute reste heureusement très rare au niveau club.",
+        "Elle s'accompagne de 2 lancers francs pour l'équipe adverse et de la possession du ballon, mais sans possibilité de retour en jeu pour la personne exclue, qui doit quitter l'enceinte de jeu (vestiaires) sous escorte si nécessaire.",
+        "Une faute disqualifiante peut être signalée par n'importe quel arbitre de la rencontre, y compris rétroactivement dans certains cas de comportement gravissime constaté après coup par le biais d'un rapport disciplinaire transmis à la commission compétente. Le nouveau marquage « BD » est utilisé pour une faute technique de catégorie 1 pour faute disqualifiante d'un membre accompagnant la délégation.",
         "L'arbitre doit rester calme et procédural dans l'application de cette sanction extrême, en s'assurant de la sécurité de tous les acteurs présents avant de reprendre le jeu (voir thème 5 sur la gestion des tensions).",
       ],
       retainBox: {
         title: "À retenir",
         content:
-          "Faute disqualifiante = exclusion immédiate et définitive pour comportement extrêmement grave. 2 lancers francs + possession pour l'équipe adverse.",
+          "Faute disqualifiante = exclusion immédiate et définitive pour comportement extrêmement grave. 2 lancers francs + possession pour l'équipe adverse. Très rare en club.",
       },
     },
   ],
@@ -204,29 +261,38 @@ export const theme3: Theme = {
     {
       title: "Cas 1 — Marcher sur pénétration rapide",
       situation:
-        "Un attaquant reçoit une passe en pleine course, effectue deux appuis puis un troisième avant de tirer en suspension.",
+        "Un attaquant reçoit une passe en pleine course, effectue un 1er appui, un 2e appui, puis un 3e avant de tirer en suspension.",
       analysis:
-        "Le « gather step » autorise un temps de rassemblement suivi de deux appuis avant de devoir agir. Un troisième appui avant le tir constitue un marcher si le ballon n'a pas encore quitté les mains du joueur.",
+        "Le joueur dispose de 2 appuis (1er pas, 2e pas) après avoir pris le contrôle du ballon. Un 3e appui avant le tir constitue un marcher si le ballon n'a pas encore quitté les mains du joueur.",
       decision:
         "L'arbitre siffle le marcher et accorde le ballon à l'équipe défensive pour une remise en jeu au point le plus proche.",
     },
     {
-      title: "Cas 2 — Faute sur tir à 3 points raté avec bonus d'équipe",
+      title: "Cas 2 — Faute sur tir à 3 points raté en situation de sanction d'équipe",
       situation:
         "Un joueur tire à 3 points, rate son tir, et subit une faute manifeste du défenseur pendant le geste de tir. L'équipe défensive avait déjà 6 fautes d'équipe dans le quart-temps.",
       analysis:
-        "Il s'agit d'une faute personnelle sur tireur à 3 points manqué : 3 lancers francs sont accordés, indépendamment de la situation de bonus d'équipe qui ne s'applique qu'en l'absence de tir.",
+        "Il s'agit d'une faute personnelle sur tireur à 3 points manqué : 3 lancers francs sont accordés, indépendamment de la situation de sanction de fautes d'équipe qui ne s'applique qu'en l'absence de tir.",
       decision:
-        "L'arbitre accorde 3 lancers francs au joueur fautif, sans lien avec le bonus d'équipe puisque celui-ci concerne uniquement les fautes hors action de tir.",
+        "L'arbitre accorde 3 lancers francs au joueur fautif, sans lien avec la situation de sanction d'équipe puisque celle-ci concerne uniquement les fautes hors action de tir.",
     },
     {
       title: "Cas 3 — Contestation véhémente d'un entraîneur",
       situation:
         "Après une décision arbitrale contestée, un entraîneur se lève brusquement, hausse le ton et pointe du doigt l'arbitre en marchant vers le terrain.",
       analysis:
-        "Ce comportement dépasse la contestation raisonnable admise (voir thème 6) et constitue une faute technique à l'encontre du banc.",
+        "Ce comportement dépasse la contestation raisonnable admise (voir thème 6) et constitue une faute technique de catégorie 1 à l'encontre du banc.",
       decision:
-        "L'arbitre siffle une faute technique, l'annonce clairement à la table et aux deux bancs, accorde 2 lancers francs à l'équipe adverse suivis de la possession du ballon.",
+        "L'arbitre siffle une faute technique, l'annonce clairement à la table et aux deux bancs, accorde 1 lancer-franc à l'équipe adverse suivi de la reprise du jeu par l'équipe qui avait le ballon.",
+    },
+    {
+      title: "Cas 4 — Contact par-derrière sur contre-attaque",
+      situation:
+        "Un défenseur, seul entre le panier et un attaquant lancé en contre-attaque, le tire par le maillot par-derrière sans chercher à jouer le ballon, avant l'action de tir.",
+      analysis:
+        "Ce contact, inutile et destiné uniquement à stopper la transition, correspond aux critères de la faute disruptive : pas de violence ni de danger, juste un arrêt illégal de la progression.",
+      decision:
+        "L'arbitre siffle une faute disruptive (DI), accorde les lancers francs correspondants et la remise en jeu en zone avant. Si le contact avait été violent ou dangereux, ce serait une faute flagrante (FL).",
     },
   ],
   exercises: [
@@ -238,39 +304,46 @@ export const theme3: Theme = {
     },
     {
       question:
-        "Un joueur commet sa 2e faute technique du match. Quelle est la conséquence ?",
+        "Combien de lancers francs accompagnent une faute technique ?",
       answer:
-        "Il est automatiquement exclu (disqualifié) du reste de la rencontre, en plus des lancers francs accordés à chaque faute technique.",
+        "1 seul lancer-franc pour l'équipe adverse, suivi de la reprise du jeu par l'équipe qui avait le contrôle du ballon (et non 2, comme parfois enseigné à tort).",
     },
     {
       question:
-        "Quelle est la différence de sanction en lancers francs entre une faute personnelle classique hors tir et une faute antisportive hors tir ?",
+        "Depuis le 1er octobre 2026, quelle faute remplace l'ancienne « faute antisportive » lorsqu'un défenseur commet un contact dur et dangereux, sans lien avec le jeu du ballon ?",
       answer:
-        "Une faute personnelle hors tir ne donne des lancers francs que si l'équipe est en situation de bonus (5 fautes d'équipe ou plus). Une faute antisportive donne systématiquement 2 lancers francs (ou 3 si le contact a lieu pendant un tir à 3 points), quelle que soit la situation de bonus, suivis de la possession du ballon.",
+        "La faute flagrante (FL), qui compte pour la disqualification du match — contrairement à la faute disruptive, réservée aux contacts tactiques moins graves.",
+    },
+    {
+      question:
+        "À partir de combien de fautes d'équipe dans un quart-temps une équipe est-elle en situation de sanction de fautes d'équipe ?",
+      answer:
+        "Après sa 4e faute d'équipe : c'est donc la 5e faute (et les suivantes) qui déclenche des lancers francs, même hors action de tir.",
     },
   ],
   reflectionQuestions: [
     {
       question:
-        "Pourquoi la distinction entre faute personnelle dure et faute antisportive est-elle l'une des décisions les plus délicates pour un arbitre ?",
+        "Pourquoi la FIBA a-t-elle choisi de scinder l'ancienne « faute antisportive » en deux catégories distinctes (disruptive / flagrante) plutôt que de garder une seule catégorie ?",
       guidance:
-        "Réfléchissez au critère d'intention de jouer le ballon et de proportionnalité, qui reste une appréciation humaine et non un fait purement mécanique.",
+        "Pensez à la proportionnalité des sanctions : une faute tactique pour casser une contre-attaque n'est pas de la même gravité qu'un geste dangereux.",
     },
     {
       question:
-        "Comment le \"gather step\" a-t-il complexifié la lecture du marcher pour les arbitres formés avant son introduction ?",
+        "En quoi la notion d'action de tir (AOS) influence-t-elle directement le nombre de lancers francs accordés sur une faute ?",
       guidance:
-        "Pensez à l'évolution du jeu moderne (joueurs plus athlétiques, actions plus rapides) et à la nécessité d'adapter la lecture visuelle du moment de prise de contrôle du ballon.",
+        "Réfléchissez à la différence entre une faute sur un joueur qui n'est pas encore en action de tir et une faute pendant l'action de tir elle-même.",
     },
   ],
   finalSummary: [
     "Une violation entraîne une simple perte de balle ; une faute entraîne des conséquences cumulatives (fautes de joueur, d'équipe, lancers francs).",
-    "Le marcher se juge sur le respect du pied de pivot et du \"gather step\".",
-    "La reprise de dribble est interdite une fois le dribble terminé, sauf déviation adverse.",
+    "Le marcher se juge sur le respect du pied de pivot et des 2 appuis autorisés (1er pas / 2e pas).",
+    "La reprise de dribble est interdite une fois le dribble terminé, sauf tir, contact adverse, ou ballon touché sur passe/ballon échappé.",
     "Les règles de temps (3, 5, 8, 24 secondes) structurent le rythme du jeu et exigent une vigilance constante de l'arbitre.",
-    "La faute personnelle est individuelle et cumulative (5 fautes = exclusion) ; à partir de la 5e faute d'équipe, chaque faute défensive entraîne des lancers francs.",
-    "La faute technique sanctionne un comportement antisportif sans contact ; deux fautes techniques cumulées entraînent l'exclusion.",
-    "La faute antisportive sanctionne un contact excessif ou sans intention de jouer le ballon, avec une sanction plus lourde que la faute personnelle classique.",
-    "La faute disqualifiante entraîne l'exclusion immédiate et définitive pour un comportement d'une extrême gravité.",
+    "L'action de tir (AOS) est précisément définie pour les tirs en suspension et les pénétrations.",
+    "La situation de sanction de fautes d'équipe (pas « bonus ») démarre à la 5e faute d'équipe de la période.",
+    "Une faute technique donne 1 seul lancer-franc ; catégorie 1 (compte pour la disqualification) / catégorie 2 (ne compte pas), à partir du 1er octobre 2026.",
+    "NOUVEAU MAJEUR (1er octobre 2026) : la faute antisportive disparaît, remplacée par la faute disruptive (DI, ne compte pas pour la disqualification) et la faute flagrante (FL, compte pour la disqualification).",
+    "La faute disqualifiante entraîne l'exclusion immédiate et définitive pour un comportement d'une extrême gravité — très rare en club.",
   ],
 };

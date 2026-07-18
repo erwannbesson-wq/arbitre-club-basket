@@ -6,8 +6,12 @@ de données.
 
 ## Fonctionnalités
 
-- **Page d'accueil premium** : hero, présentation, parcours de formation, statistiques, actualités,
-  témoignages, FAQ, appels à l'action.
+- **Page d'accueil premium** : hero, présentation, parcours de formation, statistiques, appels à l'action.
+- **Contenu pédagogique vérifié et à jour (juillet 2026)** : les 6 thèmes ont été relus et corrigés à partir
+  du Règlement Officiel du Basketball FIBA, des interprétations officielles et du manuel IOT. Les
+  encadrés bleus « Nouvelle règle » signalent les changements applicables à partir du 1er octobre 2026
+  (saison 2026-2027), et le thème 4 intègre désormais les planches officielles de gestuelle FIBA
+  (`public/images/gestuelle/`).
 - **6 modules de formation complets** (`/formation/[slug]`) : introduction, objectifs pédagogiques,
   sommaire, chapitres détaillés, encadrés "à retenir", cas pratiques, exercices, questions de réflexion,
   quiz interactif de 20 questions avec correction détaillée, résumé final.

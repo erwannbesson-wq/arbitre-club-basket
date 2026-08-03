@@ -26,6 +26,19 @@ de données.
   d'arbitrage), barème Très Bien/Satisfaisant/Insatisfaisant/Non noté, score total, note globale sur 20 et
   mention calculés automatiquement, export PDF, historique et graphique de progression (Recharts). Chaque
   arbitre ne voit que ses propres évaluations dans son espace personnel.
+- **Vidéos explicatives dans les modules** : depuis l'espace responsable, ajoutez un lien YouTube ou
+  Vimeo à n'importe quel thème — la vidéo s'affiche automatiquement, intégrée, dans le module
+  concerné (`/formation/[slug]`), sans avoir besoin de retoucher le code ni de redéployer le site.
+- **Images dans un chapitre précis** : depuis l'espace responsable, envoyez directement une photo, un
+  schéma ou une capture d'écran (JPEG/PNG/WebP, 4 Mo maximum) depuis votre ordinateur ou votre
+  téléphone, en choisissant le thème *et* le chapitre exact — l'image s'affiche automatiquement à cet
+  endroit précis du cours, sans retouche de code ni redéploiement. Les fichiers sont stockés dans
+  Supabase Storage (bucket `course-images`, gratuit).
+- **Publier / masquer la formation** : tant que vous êtes en train de corriger ou compléter le
+  contenu des modules, la formation peut rester masquée aux visiteurs (ils voient une page "en
+  préparation") pendant que vous, connecté à l'espace responsable, continuez à voir le contenu
+  complet en aperçu (avec un bandeau de rappel). Un bouton "Publier" dans l'espace responsable rend
+  alors la formation visible par tous, instantanément, sans redéploiement.
 - **Quizz obligatoires** (`/quizz`) : indépendants des 6 modules de formation. Créés et gérés depuis
   l'espace responsable (thématique, titre, questions à choix multiples avec explication), chaque quiz
   reste masqué aux arbitres tant qu'il n'est pas publié individuellement — le responsable les prépare et

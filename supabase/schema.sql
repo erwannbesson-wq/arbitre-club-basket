@@ -94,6 +94,53 @@ create table if not exists standalone_quiz_results (
   created_at timestamptz not null default now()
 );
 
+-- Vidéos explicatives (YouTube / Vimeo) rattachées à un module de formation, gérées depuis
+-- l'espace responsable (ajout / suppression), affichées automatiquement dans le module concerné.
+create table if not exists theme_videos (
+  id uuid primary key default gen_random_uuid(),
+  theme_slug text not null,
+  url text not null,
+  title text not null,
+  description text default '',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_theme_videos_slug on theme_videos(theme_slug);
+
+-- Images envoyées par le responsable depuis l'espace responsable, insérées dans un chapitre
+-- précis d'un thème (ex : photo de terrain, schéma fait maison, capture d'un cas concret).
+-- Le fichier lui-même est stocké dans Supabase Storage (bucket "course-images", créé ci-dessous) ;
+-- cette table ne garde que le lien public et les métadonnées.
+insert into storage.buckets (id, name, public)
+values ('course-images', 'course-images', true)
+on conflict (id) do nothing;
+
+create table if not exists theme_images (
+  id uuid primary key default gen_random_uuid(),
+  theme_slug text not null,
+  chapter_id text not null,
+  storage_path text not null,
+  url text not null,
+  caption text default '',
+  created_at timestamptz not null default now()
+);
+
+-- Visibilité globale de la formation : tant que "published" est à false, les visiteurs voient une
+-- page "en préparation" sur /formation et /formation/[slug] (le responsable, lui, continue de voir
+-- le contenu complet en aperçu). Ligne unique ("current"), gérée depuis l'espace responsable.
+-- Elle est créée ici avec published = false : la formation est masquée par défaut tant que vous ne
+-- cliquez pas sur "Publier" depuis l'espace responsable.
+create table if not exists formation_settings (
+  id text primary key default 'current',
+  published boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+insert into formation_settings (id, published)
+values ('current', false)
+on conflict (id) do nothing;
+
+create index if not exists idx_theme_images_theme_chapter on theme_images(theme_slug, chapter_id);
 create index if not exists idx_progress_referee on progress(referee_id);
 create index if not exists idx_quiz_results_referee on quiz_results(referee_id);
 create index if not exists idx_evaluations_referee on evaluations(referee_id);

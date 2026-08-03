@@ -2,19 +2,28 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { CheckCircle2, Circle, Lightbulb, ListChecks, HelpCircle, Sparkles } from "lucide-react";
-import { Theme } from "@/lib/types";
+import { CheckCircle2, Circle, Lightbulb, ListChecks, HelpCircle, Sparkles, PlayCircle } from "lucide-react";
+import { Theme, ThemeVideo, CourseImage } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
-import { markChapterReadDb, getChaptersReadForTheme } from "@/lib/actions";
+import { markChapterReadDb, getChaptersReadForTheme, getThemeVideos, getCourseImagesForTheme } from "@/lib/actions";
 import { cn } from "@/lib/utils";
+import { getVideoEmbedUrl } from "@/lib/video-embed";
 
 export function CourseContent({ theme }: { theme: Theme }) {
   const [readChapters, setReadChapters] = useState<string[]>([]);
+  const [videos, setVideos] = useState<ThemeVideo[]>([]);
+  const [courseImages, setCourseImages] = useState<CourseImage[]>([]);
 
   useEffect(() => {
     getChaptersReadForTheme(theme.slug)
       .then(setReadChapters)
       .catch(() => setReadChapters([]));
+    getThemeVideos(theme.slug)
+      .then(setVideos)
+      .catch(() => setVideos([]));
+    getCourseImagesForTheme(theme.slug)
+      .then(setCourseImages)
+      .catch(() => setCourseImages([]));
   }, [theme.slug]);
 
   function toggleRead(chapterId: string) {
@@ -39,6 +48,43 @@ export function CourseContent({ theme }: { theme: Theme }) {
         </ul>
       </section>
 
+      {/* Vidéos explicatives */}
+      {videos.length > 0 && (
+        <section id="videos">
+          <h2 className="text-2xl font-black text-secondary mb-4 flex items-center gap-2">
+            <PlayCircle className="h-6 w-6 text-primary" /> Vidéos explicatives
+          </h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            {videos.map((v, i) => {
+              const embedUrl = getVideoEmbedUrl(v.url);
+              return (
+                <div key={i} className="rounded-2xl border border-border overflow-hidden bg-white">
+                  {embedUrl ? (
+                    <div className="aspect-video">
+                      <iframe
+                        src={embedUrl}
+                        title={v.title}
+                        className="w-full h-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                  ) : (
+                    <div className="aspect-video flex items-center justify-center bg-surface text-sm text-slate-500 p-4 text-center">
+                      Lien vidéo non reconnu : vérifiez l&apos;URL YouTube ou Vimeo.
+                    </div>
+                  )}
+                  <div className="p-4">
+                    <p className="font-semibold text-secondary text-sm">{v.title}</p>
+                    {v.description && <p className="text-xs text-slate-500 mt-1">{v.description}</p>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Sommaire */}
       <section id="sommaire">
         <h2 className="text-2xl font-black text-secondary mb-4">Sommaire du module</h2>
@@ -56,6 +102,7 @@ export function CourseContent({ theme }: { theme: Theme }) {
         <h2 className="text-2xl font-black text-secondary">Chapitres</h2>
         {theme.chapters.map((chapter) => {
           const isRead = readChapters.includes(chapter.id);
+          const chapterCourseImages = courseImages.filter((img) => img.chapterId === chapter.id);
           return (
             <div key={chapter.id} className="prose-course rounded-2xl border border-border p-6 md:p-8">
               <div className="flex items-start justify-between gap-4 mb-2">
@@ -111,6 +158,21 @@ export function CourseContent({ theme }: { theme: Theme }) {
                       <figcaption className="text-xs text-slate-500 p-3 border-t border-border">
                         {img.caption}
                       </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+              {chapterCourseImages.length > 0 && (
+                <div className="not-prose grid sm:grid-cols-2 gap-4 mt-4">
+                  {chapterCourseImages.map((img) => (
+                    <figure key={img.id} className="rounded-xl border border-border overflow-hidden bg-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={img.url} alt={img.caption || "Image du cours"} className="w-full h-auto" />
+                      {img.caption && (
+                        <figcaption className="text-xs text-slate-500 p-3 border-t border-border">
+                          {img.caption}
+                        </figcaption>
+                      )}
                     </figure>
                   ))}
                 </div>

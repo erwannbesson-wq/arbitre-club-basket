@@ -29,6 +29,27 @@ export interface ChapterImage {
   caption: string;
 }
 
+// Image envoyée par le responsable depuis l'espace responsable (stockée dans Supabase Storage,
+// bucket "course-images"), rattachée à un chapitre précis d'un thème. À ne pas confondre avec
+// `ChapterImage`, qui sert aux images officielles déjà intégrées au code (planches FIBA).
+export interface CourseImage {
+  id?: string;
+  themeSlug?: string;
+  chapterId?: string;
+  url: string;
+  caption: string;
+}
+
+// Vidéo explicative (YouTube ou Vimeo) rattachée à un thème. Gérée depuis l'espace responsable
+// (voir components/responsable/video-manager.tsx), stockée dans la table Supabase `theme_videos`.
+export interface ThemeVideo {
+  id?: string;
+  themeSlug?: string;
+  url: string; // lien YouTube ou Vimeo classique (watch?v=, youtu.be/, vimeo.com/...)
+  title: string;
+  description?: string;
+}
+
 export interface CaseStudy {
   title: string;
   situation: string;

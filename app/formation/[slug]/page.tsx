@@ -3,15 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as Icons from "lucide-react";
 import { Clock, ArrowLeft, ArrowRight } from "lucide-react";
-import { themes, themeSlugs, getThemeBySlug } from "@/lib/data/themes";
+import { themes, getThemeBySlug } from "@/lib/data/themes";
 import { getQuizBySlug } from "@/lib/data/quizzes";
 import { CourseContent } from "@/components/formation/course-content";
 import { QuizEngine } from "@/components/formation/quiz-engine";
 import { Badge } from "@/components/ui/badge";
+import { getFormationPublished, isResponsable } from "@/lib/actions";
+import { FormationComingSoon } from "@/components/formation/formation-coming-soon";
+import { FormationPreviewBanner } from "@/components/formation/formation-preview-banner";
 
-export function generateStaticParams() {
-  return themeSlugs.map((slug) => ({ slug }));
-}
+// Rendu dynamique côté serveur à chaque requête (et non plus pré-généré au build) : c'est
+// nécessaire pour vérifier à chaque visite si la formation est publiée ou encore masquée
+// (voir lib/actions.ts -> getFormationPublished), sans avoir besoin de redéployer le site
+// quand le responsable publie ou masque le contenu.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -32,6 +37,11 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
   const theme = getThemeBySlug(slug);
   if (!theme) notFound();
 
+  const [published, admin] = await Promise.all([getFormationPublished(), isResponsable()]);
+  if (!published && !admin) {
+    return <FormationComingSoon />;
+  }
+
   const quiz = getQuizBySlug(theme.slug);
   const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[theme.icon] ?? Icons.BookOpen;
   const idx = themes.findIndex((t) => t.slug === theme.slug);
@@ -40,6 +50,7 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
 
   return (
     <div>
+      {!published && admin && <FormationPreviewBanner />}
       <div className={`bg-gradient-to-br ${theme.color} text-white`}>
         <div className="container-page py-14">
           <Link href="/formation" className="inline-flex items-center gap-1 text-sm text-white/80 hover:text-white mb-6">

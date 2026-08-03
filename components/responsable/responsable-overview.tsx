@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, KeyRound, Trash2 } from "lucide-react";
 import { themes } from "@/lib/data/themes";
-import { Referee, ProgressRow, QuizResultRow, RefereeEvaluation, StandaloneQuiz } from "@/lib/types";
+import { Referee, ProgressRow, QuizResultRow, RefereeEvaluation, StandaloneQuiz, ThemeVideo, CourseImage } from "@/lib/types";
 import { logoutResponsable, deleteReferee } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { CreateRefereeForm } from "./create-referee-form";
 import { DesignationsUpload } from "./designations-upload";
 import { QuizzManager } from "./quizz-manager";
+import { VideoManager } from "./video-manager";
+import { ImageManager } from "./image-manager";
+import { FormationVisibilityToggle } from "./formation-visibility-toggle";
 
 export interface ResponsableData {
   referees: Referee[];
@@ -20,7 +23,19 @@ export interface ResponsableData {
   evaluations: RefereeEvaluation[];
 }
 
-export function ResponsableOverview({ data, quizzes }: { data: ResponsableData; quizzes: StandaloneQuiz[] }) {
+export function ResponsableOverview({
+  data,
+  quizzes,
+  videos,
+  images,
+  formationPublished,
+}: {
+  data: ResponsableData;
+  quizzes: StandaloneQuiz[];
+  videos: ThemeVideo[];
+  images: CourseImage[];
+  formationPublished: boolean;
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -89,9 +104,15 @@ export function ResponsableOverview({ data, quizzes }: { data: ResponsableData; 
         </Card>
       </div>
 
+      <FormationVisibilityToggle initialPublished={formationPublished} />
+
       <DesignationsUpload />
 
       <QuizzManager quizzes={quizzes} />
+
+      <VideoManager videos={videos} />
+
+      <ImageManager images={images} />
 
       <CreateRefereeForm />
 

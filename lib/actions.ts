@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { getSupabase } from "@/lib/supabase";
 import { buildEvaluation, mapDbEvaluation, type EvaluationDbRow, type BuildEvaluationInput } from "@/lib/evaluation-utils";
-import { DesignationsData, QuizQuestion, StandaloneQuiz } from "@/lib/types";
+import { DesignationsData, QuizQuestion, StandaloneQuiz, ThemeVideo, CourseImage } from "@/lib/types";
 import { parseDesignationsWorkbook } from "@/lib/designations-parser";
 
 const REFEREE_COOKIE = "arbitrage_referee_id";
@@ -369,21 +369,29 @@ export async function uploadDesignations(formData: FormData) {
 }
 
 export async function getCurrentDesignations(): Promise<DesignationsData | null> {
-  const supabase = getSupabase();
-  const { data, error } = await supabase
-    .from("designations")
-    .select("*")
-    .eq("id", "current")
-    .maybeSingle();
+  // Cette fonction est appelée directement depuis la page d'accueil (Server Component) : elle ne
+  // doit jamais faire planter le rendu, même si Supabase est mal configuré ou temporairement
+  // indisponible. On protège donc l'appel avec un try/catch et on affiche simplement "pas de
+  // désignations" plutôt qu'une page d'erreur.
+  try {
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from("designations")
+      .select("*")
+      .eq("id", "current")
+      .maybeSingle();
 
-  if (error || !data) return null;
-  const sections = data.sections as { adultes: DesignationsData["adultes"]; jeunes: DesignationsData["jeunes"] };
-  return {
-    weekLabel: data.week_label,
-    updatedAt: data.updated_at,
-    adultes: sections.adultes ?? [],
-    jeunes: sections.jeunes ?? [],
-  };
+    if (error || !data) return null;
+    const sections = data.sections as { adultes: DesignationsData["adultes"]; jeunes: DesignationsData["jeunes"] };
+    return {
+      weekLabel: data.week_label,
+      updatedAt: data.updated_at,
+      adultes: sections.adultes ?? [],
+      jeunes: sections.jeunes ?? [],
+    };
+  } catch {
+    return null;
+  }
 }
 
 // ---------- Vue responsable ----------
@@ -557,4 +565,242 @@ export async function getMyStandaloneQuizResults() {
     .order("created_at", { ascending: false });
   if (error || !data) return [];
   return data as { id: string; quiz_id: string; score: number; total: number; created_at: string }[];
+}
+
+// ---------- Vidéos explicatives des modules de formation (YouTube / Vimeo) ----------
+
+interface ThemeVideoDbRow {
+  id: string;
+  theme_slug: string;
+  url: string;
+  title: string;
+  description: string | null;
+  created_at: string;
+}
+
+function mapThemeVideo(row: ThemeVideoDbRow): ThemeVideo {
+  return {
+    id: row.id,
+    themeSlug: row.theme_slug,
+    url: row.url,
+    title: row.title,
+    description: row.description ?? "",
+  };
+}
+
+export interface SaveThemeVideoInput {
+  themeSlug: string;
+  url: string;
+  title: string;
+  description: string;
+}
+
+export async function createThemeVideo(input: SaveThemeVideoInput) {
+  const authorized = await isResponsable();
+  if (!authorized) return { ok: false as const, error: "Non autorisé." };
+  if (!input.themeSlug) return { ok: false as const, error: "Choisissez un thème." };
+  if (!input.url.trim()) return { ok: false as const, error: "Le lien de la vidéo est obligatoire." };
+  if (!input.title.trim()) return { ok: false as const, error: "Le titre est obligatoire." };
+
+  const supabase = getSupabase();
+  const { error } = await supabase.from("theme_videos").insert({
+    theme_slug: input.themeSlug,
+    url: input.url.trim(),
+    title: input.title.trim(),
+    description: input.description.trim(),
+  });
+  if (error) return { ok: false as const, error: error.message };
+  return { ok: true as const };
+}
+
+export async function deleteThemeVideo(videoId: string) {
+  const authorized = await isResponsable();
+  if (!authorized) return { ok: false as const, error: "Non autorisé." };
+  const supabase = getSupabase();
+  const { error } = await supabase.from("theme_videos").delete().eq("id", videoId);
+  if (error) return { ok: false as const, error: error.message };
+  return { ok: true as const };
+}
+
+export async function getAllThemeVideosAdmin(): Promise<ThemeVideo[]> {
+  const authorized = await isResponsable();
+  if (!authorized) return [];
+  const supabase = getSupabase();
+  const { data, error } = await supabase
+    .from("theme_videos")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error || !data) return [];
+  return data.map((row) => mapThemeVideo(row as ThemeVideoDbRow));
+}
+
+export async function getThemeVideos(themeSlug: string): Promise<ThemeVideo[]> {
+  const supabase = getSupabase();
+  const { data, error } = await supabase
+    .from("theme_videos")
+    .select("*")
+    .eq("theme_slug", themeSlug)
+    .order("created_at", { ascending: true });
+  if (error || !data) return [];
+  return data.map((row) => mapThemeVideo(row as ThemeVideoDbRow));
+}
+
+// ---------- Images envoyées par le responsable, insérées dans un chapitre précis ----------
+
+const COURSE_IMAGES_BUCKET = "course-images";
+const MAX_COURSE_IMAGE_BYTES = 4 * 1024 * 1024; // 4 Mo (marge sous la limite Vercel par défaut)
+
+interface CourseImageDbRow {
+  id: string;
+  theme_slug: string;
+  chapter_id: string;
+  storage_path: string;
+  url: string;
+  caption: string | null;
+  created_at: string;
+}
+
+function mapCourseImage(row: CourseImageDbRow): CourseImage {
+  return {
+    id: row.id,
+    themeSlug: row.theme_slug,
+    chapterId: row.chapter_id,
+    url: row.url,
+    caption: row.caption ?? "",
+  };
+}
+
+export async function uploadCourseImage(formData: FormData) {
+  const authorized = await isResponsable();
+  if (!authorized) return { ok: false as const, error: "Non autorisé." };
+
+  const themeSlug = String(formData.get("themeSlug") ?? "");
+  const chapterId = String(formData.get("chapterId") ?? "");
+  const caption = String(formData.get("caption") ?? "");
+  const file = formData.get("file");
+
+  if (!themeSlug || !chapterId) {
+    return { ok: false as const, error: "Choisissez un thème et un chapitre." };
+  }
+  if (!(file instanceof File)) {
+    return { ok: false as const, error: "Aucune image reçue." };
+  }
+  if (!file.type.startsWith("image/")) {
+    return { ok: false as const, error: "Le fichier doit être une image (JPEG, PNG, WebP...)." };
+  }
+  if (file.size > MAX_COURSE_IMAGE_BYTES) {
+    return { ok: false as const, error: "L'image est trop lourde (4 Mo maximum). Compressez-la puis réessayez." };
+  }
+
+  const supabase = getSupabase();
+  const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${themeSlug}/${chapterId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const arrayBuffer = await file.arrayBuffer();
+  const { error: uploadError } = await supabase.storage
+    .from(COURSE_IMAGES_BUCKET)
+    .upload(path, Buffer.from(arrayBuffer), { contentType: file.type, upsert: false });
+  if (uploadError) {
+    return {
+      ok: false as const,
+      error: `Échec de l'envoi (${uploadError.message}). Vérifiez que le bucket "course-images" existe bien dans Supabase Storage.`,
+    };
+  }
+
+  const { data: publicUrlData } = supabase.storage.from(COURSE_IMAGES_BUCKET).getPublicUrl(path);
+
+  const { error: insertError } = await supabase.from("theme_images").insert({
+    theme_slug: themeSlug,
+    chapter_id: chapterId,
+    storage_path: path,
+    url: publicUrlData.publicUrl,
+    caption: caption.trim(),
+  });
+  if (insertError) return { ok: false as const, error: insertError.message };
+  return { ok: true as const };
+}
+
+export async function deleteCourseImage(imageId: string) {
+  const authorized = await isResponsable();
+  if (!authorized) return { ok: false as const, error: "Non autorisé." };
+  const supabase = getSupabase();
+
+  const { data: row } = await supabase
+    .from("theme_images")
+    .select("storage_path")
+    .eq("id", imageId)
+    .maybeSingle();
+
+  const { error } = await supabase.from("theme_images").delete().eq("id", imageId);
+  if (error) return { ok: false as const, error: error.message };
+
+  if (row?.storage_path) {
+    await supabase.storage.from(COURSE_IMAGES_BUCKET).remove([row.storage_path as string]);
+  }
+  return { ok: true as const };
+}
+
+export async function getAllCourseImagesAdmin(): Promise<CourseImage[]> {
+  try {
+    const authorized = await isResponsable();
+    if (!authorized) return [];
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from("theme_images")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error || !data) return [];
+    return data.map((row) => mapCourseImage(row as CourseImageDbRow));
+  } catch {
+    return [];
+  }
+}
+
+export async function getCourseImagesForTheme(themeSlug: string): Promise<CourseImage[]> {
+  try {
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from("theme_images")
+      .select("*")
+      .eq("theme_slug", themeSlug)
+      .order("created_at", { ascending: true });
+    if (error || !data) return [];
+    return data.map((row) => mapCourseImage(row as CourseImageDbRow));
+  } catch {
+    return [];
+  }
+}
+
+// ---------- Visibilité de la formation (masquée / publiée) ----------
+// Permet au responsable de continuer à modifier le contenu des modules sans que les visiteurs
+// ne voient une version en cours de finalisation : tant que "published" est faux, /formation et
+// /formation/[slug] affichent une page "en préparation" à tout le monde SAUF au responsable
+// connecté (qui voit un aperçu complet avec un bandeau). Dès qu'il publie, tout devient visible
+// par tous, immédiatement, sans redéploiement.
+export async function getFormationPublished(): Promise<boolean> {
+  try {
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from("formation_settings")
+      .select("published")
+      .eq("id", "current")
+      .maybeSingle();
+    // Si la table n'existe pas encore (migration SQL pas encore exécutée) ou en cas d'erreur,
+    // on ne bloque personne : la formation reste visible comme avant cette fonctionnalité.
+    if (error || !data) return true;
+    return Boolean(data.published);
+  } catch {
+    return true;
+  }
+}
+
+export async function setFormationPublished(published: boolean) {
+  const authorized = await isResponsable();
+  if (!authorized) return { ok: false as const, error: "Non autorisé." };
+  const supabase = getSupabase();
+  const { error } = await supabase
+    .from("formation_settings")
+    .upsert({ id: "current", published, updated_at: new Date().toISOString() });
+  if (error) return { ok: false as const, error: error.message };
+  return { ok: true as const };
 }

@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
-import { isResponsable, getResponsableOverview, getAllStandaloneQuizzesAdmin } from "@/lib/actions";
+import {
+  isResponsable,
+  getResponsableOverview,
+  getAllStandaloneQuizzesAdmin,
+  getAllThemeVideosAdmin,
+  getAllCourseImagesAdmin,
+  getFormationPublished,
+} from "@/lib/actions";
 import { ResponsableLoginForm } from "@/components/responsable/responsable-login-form";
 import { ResponsableOverview } from "@/components/responsable/responsable-overview";
 
@@ -14,6 +21,9 @@ export default async function ResponsablePage() {
   const authorized = await isResponsable();
   const data = authorized ? await getResponsableOverview() : null;
   const quizzes = authorized ? await getAllStandaloneQuizzesAdmin() : [];
+  const videos = authorized ? await getAllThemeVideosAdmin() : [];
+  const images = authorized ? await getAllCourseImagesAdmin() : [];
+  const formationPublished = authorized ? await getFormationPublished() : true;
 
   return (
     <div className="container-page py-16">
@@ -26,7 +36,17 @@ export default async function ResponsablePage() {
         </p>
       </div>
 
-      {authorized && data ? <ResponsableOverview data={data} quizzes={quizzes} /> : <ResponsableLoginForm />}
+      {authorized && data ? (
+        <ResponsableOverview
+          data={data}
+          quizzes={quizzes}
+          videos={videos}
+          images={images}
+          formationPublished={formationPublished}
+        />
+      ) : (
+        <ResponsableLoginForm />
+      )}
     </div>
   );
 }

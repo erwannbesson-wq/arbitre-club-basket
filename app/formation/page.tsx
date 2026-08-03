@@ -4,6 +4,9 @@ import * as Icons from "lucide-react";
 import { ArrowRight, Clock } from "lucide-react";
 import { themes } from "@/lib/data/themes";
 import { Badge } from "@/components/ui/badge";
+import { getFormationPublished, isResponsable } from "@/lib/actions";
+import { FormationComingSoon } from "@/components/formation/formation-coming-soon";
+import { FormationPreviewBanner } from "@/components/formation/formation-preview-banner";
 
 export const metadata: Metadata = {
   title: "Formation à l'arbitrage — 6 modules complets",
@@ -11,9 +14,19 @@ export const metadata: Metadata = {
     "Découvrez les 6 modules de formation à l'arbitrage du basket-ball : règles fondamentales, placement, violations et fautes, communication, gestion des matchs, éthique.",
 };
 
-export default function FormationPage() {
+export const dynamic = "force-dynamic";
+
+export default async function FormationPage() {
+  const [published, admin] = await Promise.all([getFormationPublished(), isResponsable()]);
+
+  if (!published && !admin) {
+    return <FormationComingSoon />;
+  }
+
   return (
-    <div className="container-page py-16">
+    <div>
+      {!published && admin && <FormationPreviewBanner />}
+      <div className="container-page py-16">
       <div className="max-w-2xl mb-14">
         <span className="text-primary font-bold text-sm uppercase tracking-wide">Formation</span>
         <h1 className="text-4xl font-black text-secondary mt-2 mb-4">Les 6 modules de formation</h1>
@@ -59,6 +72,7 @@ export default function FormationPage() {
             </Link>
           );
         })}
+        </div>
       </div>
     </div>
   );

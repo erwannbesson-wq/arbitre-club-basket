@@ -125,11 +125,9 @@ create table if not exists theme_images (
   created_at timestamptz not null default now()
 );
 
--- Visibilité globale de la formation : tant que "published" est à false, les visiteurs voient une
--- page "en préparation" sur /formation et /formation/[slug] (le responsable, lui, continue de voir
--- le contenu complet en aperçu). Ligne unique ("current"), gérée depuis l'espace responsable.
--- Elle est créée ici avec published = false : la formation est masquée par défaut tant que vous ne
--- cliquez pas sur "Publier" depuis l'espace responsable.
+-- Visibilité globale de la formation (ancienne version, une seule ligne pour tous les thèmes).
+-- Conservée telle quelle pour compatibilité mais plus utilisée par le code : remplacée par
+-- "theme_visibility" ci-dessous, qui gère chaque module indépendamment.
 create table if not exists formation_settings (
   id text primary key default 'current',
   published boolean not null default false,
@@ -139,6 +137,26 @@ create table if not exists formation_settings (
 insert into formation_settings (id, published)
 values ('current', false)
 on conflict (id) do nothing;
+
+-- Visibilité PAR MODULE : tant que "published" est à false pour un thème donné, les visiteurs ne
+-- le voient pas dans la liste /formation et /formation/[slug-du-theme] leur affiche une page "en
+-- préparation" (le responsable, lui, continue de voir le contenu complet en aperçu). Chaque thème
+-- est créé ici avec published = false : tous les modules sont masqués par défaut tant que vous ne
+-- cliquez pas sur "Publier" pour chacun, individuellement, depuis l'espace responsable.
+create table if not exists theme_visibility (
+  theme_slug text primary key,
+  published boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+insert into theme_visibility (theme_slug, published) values
+  ('regles-fondamentales', false),
+  ('placement-mecanique', false),
+  ('violations-fautes-sanctions', false),
+  ('communication-gestuelle', false),
+  ('gestion-des-matchs', false),
+  ('ethique-posture', false)
+on conflict (theme_slug) do nothing;
 
 create index if not exists idx_theme_images_theme_chapter on theme_images(theme_slug, chapter_id);
 create index if not exists idx_progress_referee on progress(referee_id);

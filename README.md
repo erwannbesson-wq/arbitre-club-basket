@@ -34,11 +34,11 @@ de données.
   téléphone, en choisissant le thème *et* le chapitre exact — l'image s'affiche automatiquement à cet
   endroit précis du cours, sans retouche de code ni redéploiement. Les fichiers sont stockés dans
   Supabase Storage (bucket `course-images`, gratuit).
-- **Publier / masquer la formation** : tant que vous êtes en train de corriger ou compléter le
-  contenu des modules, la formation peut rester masquée aux visiteurs (ils voient une page "en
-  préparation") pendant que vous, connecté à l'espace responsable, continuez à voir le contenu
-  complet en aperçu (avec un bandeau de rappel). Un bouton "Publier" dans l'espace responsable rend
-  alors la formation visible par tous, instantanément, sans redéploiement.
+- **Publier / masquer chaque module, indépendamment** : depuis l'espace responsable, chaque thème a
+  son propre statut Publié/Masqué. Tant qu'un module est masqué, il n'apparaît pas dans la liste
+  `/formation` pour les visiteurs et sa page affiche "en préparation" — vous, connecté à l'espace
+  responsable, continuez à le voir en entier (avec un bandeau de rappel). Vous pouvez ainsi publier
+  les modules déjà relus un par un, au fur et à mesure, sans attendre d'avoir tout corrigé.
 - **Quizz obligatoires** (`/quizz`) : indépendants des 6 modules de formation. Créés et gérés depuis
   l'espace responsable (thématique, titre, questions à choix multiples avec explication), chaque quiz
   reste masqué aux arbitres tant qu'il n'est pas publié individuellement — le responsable les prépare et

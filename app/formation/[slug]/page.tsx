@@ -8,14 +8,14 @@ import { getQuizBySlug } from "@/lib/data/quizzes";
 import { CourseContent } from "@/components/formation/course-content";
 import { QuizEngine } from "@/components/formation/quiz-engine";
 import { Badge } from "@/components/ui/badge";
-import { getFormationPublished, isResponsable } from "@/lib/actions";
+import { isThemePublished, isResponsable } from "@/lib/actions";
 import { FormationComingSoon } from "@/components/formation/formation-coming-soon";
 import { FormationPreviewBanner } from "@/components/formation/formation-preview-banner";
 
 // Rendu dynamique côté serveur à chaque requête (et non plus pré-généré au build) : c'est
-// nécessaire pour vérifier à chaque visite si la formation est publiée ou encore masquée
-// (voir lib/actions.ts -> getFormationPublished), sans avoir besoin de redéployer le site
-// quand le responsable publie ou masque le contenu.
+// nécessaire pour vérifier à chaque visite si CE module précis est publié ou encore masqué
+// (voir lib/actions.ts -> isThemePublished), sans avoir besoin de redéployer le site quand le
+// responsable publie ou masque un module.
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
@@ -37,7 +37,7 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
   const theme = getThemeBySlug(slug);
   if (!theme) notFound();
 
-  const [published, admin] = await Promise.all([getFormationPublished(), isResponsable()]);
+  const [published, admin] = await Promise.all([isThemePublished(theme.slug), isResponsable()]);
   if (!published && !admin) {
     return <FormationComingSoon />;
   }

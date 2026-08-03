@@ -5,7 +5,7 @@ import {
   getAllStandaloneQuizzesAdmin,
   getAllThemeVideosAdmin,
   getAllCourseImagesAdmin,
-  getFormationPublished,
+  getAllThemeVisibility,
 } from "@/lib/actions";
 import { ResponsableLoginForm } from "@/components/responsable/responsable-login-form";
 import { ResponsableOverview } from "@/components/responsable/responsable-overview";
@@ -23,7 +23,7 @@ export default async function ResponsablePage() {
   const quizzes = authorized ? await getAllStandaloneQuizzesAdmin() : [];
   const videos = authorized ? await getAllThemeVideosAdmin() : [];
   const images = authorized ? await getAllCourseImagesAdmin() : [];
-  const formationPublished = authorized ? await getFormationPublished() : true;
+  const themeVisibility = authorized ? await getAllThemeVisibility() : {};
 
   return (
     <div className="container-page py-16">
@@ -42,7 +42,7 @@ export default async function ResponsablePage() {
           quizzes={quizzes}
           videos={videos}
           images={images}
-          formationPublished={formationPublished}
+          themeVisibility={themeVisibility}
         />
       ) : (
         <ResponsableLoginForm />

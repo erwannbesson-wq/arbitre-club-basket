@@ -14,7 +14,7 @@ import { DesignationsUpload } from "./designations-upload";
 import { QuizzManager } from "./quizz-manager";
 import { VideoManager } from "./video-manager";
 import { ImageManager } from "./image-manager";
-import { FormationVisibilityToggle } from "./formation-visibility-toggle";
+import { ModuleVisibilityManager } from "./module-visibility-manager";
 
 export interface ResponsableData {
   referees: Referee[];
@@ -28,13 +28,13 @@ export function ResponsableOverview({
   quizzes,
   videos,
   images,
-  formationPublished,
+  themeVisibility,
 }: {
   data: ResponsableData;
   quizzes: StandaloneQuiz[];
   videos: ThemeVideo[];
   images: CourseImage[];
-  formationPublished: boolean;
+  themeVisibility: Record<string, boolean>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -104,7 +104,7 @@ export function ResponsableOverview({
         </Card>
       </div>
 
-      <FormationVisibilityToggle initialPublished={formationPublished} />
+      <ModuleVisibilityManager initialVisibility={themeVisibility} />
 
       <DesignationsUpload />
 

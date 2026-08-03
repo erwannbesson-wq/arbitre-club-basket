@@ -771,22 +771,43 @@ export async function getCourseImagesForTheme(themeSlug: string): Promise<Course
   }
 }
 
-// ---------- Visibilité de la formation (masquée / publiée) ----------
-// Permet au responsable de continuer à modifier le contenu des modules sans que les visiteurs
-// ne voient une version en cours de finalisation : tant que "published" est faux, /formation et
-// /formation/[slug] affichent une page "en préparation" à tout le monde SAUF au responsable
-// connecté (qui voit un aperçu complet avec un bandeau). Dès qu'il publie, tout devient visible
-// par tous, immédiatement, sans redéploiement.
-export async function getFormationPublished(): Promise<boolean> {
+// ---------- Visibilité de la formation, module par module ----------
+// Permet au responsable de continuer à modifier le contenu module par module sans que les
+// visiteurs ne voient une version en cours de finalisation : tant qu'un thème n'est pas publié,
+// /formation (liste) le masque de la liste et /formation/[slug] affiche une page "en préparation"
+// à tout le monde SAUF au responsable connecté (qui voit un aperçu complet avec un bandeau).
+// Chaque thème a son propre état, géré indépendamment depuis l'espace responsable.
+interface ThemeVisibilityDbRow {
+  theme_slug: string;
+  published: boolean;
+}
+
+export async function getAllThemeVisibility(): Promise<Record<string, boolean>> {
+  try {
+    const supabase = getSupabase();
+    const { data, error } = await supabase.from("theme_visibility").select("theme_slug, published");
+    // Si la table n'existe pas encore (migration SQL pas encore exécutée) ou en cas d'erreur,
+    // on ne bloque personne : tous les modules restent visibles comme avant cette fonctionnalité.
+    if (error || !data) return {};
+    const map: Record<string, boolean> = {};
+    for (const row of data as ThemeVisibilityDbRow[]) {
+      map[row.theme_slug] = Boolean(row.published);
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+export async function isThemePublished(themeSlug: string): Promise<boolean> {
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
-      .from("formation_settings")
+      .from("theme_visibility")
       .select("published")
-      .eq("id", "current")
+      .eq("theme_slug", themeSlug)
       .maybeSingle();
-    // Si la table n'existe pas encore (migration SQL pas encore exécutée) ou en cas d'erreur,
-    // on ne bloque personne : la formation reste visible comme avant cette fonctionnalité.
+    // Pas de ligne pour ce thème ou table absente -> visible par défaut (comportement d'origine).
     if (error || !data) return true;
     return Boolean(data.published);
   } catch {
@@ -794,13 +815,13 @@ export async function getFormationPublished(): Promise<boolean> {
   }
 }
 
-export async function setFormationPublished(published: boolean) {
+export async function setThemePublished(themeSlug: string, published: boolean) {
   const authorized = await isResponsable();
   if (!authorized) return { ok: false as const, error: "Non autorisé." };
   const supabase = getSupabase();
   const { error } = await supabase
-    .from("formation_settings")
-    .upsert({ id: "current", published, updated_at: new Date().toISOString() });
+    .from("theme_visibility")
+    .upsert({ theme_slug: themeSlug, published, updated_at: new Date().toISOString() });
   if (error) return { ok: false as const, error: error.message };
   return { ok: true as const };
 }

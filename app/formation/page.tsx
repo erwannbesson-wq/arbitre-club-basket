@@ -4,9 +4,8 @@ import * as Icons from "lucide-react";
 import { ArrowRight, Clock } from "lucide-react";
 import { themes } from "@/lib/data/themes";
 import { Badge } from "@/components/ui/badge";
-import { getFormationPublished, isResponsable } from "@/lib/actions";
+import { getAllThemeVisibility, isResponsable } from "@/lib/actions";
 import { FormationComingSoon } from "@/components/formation/formation-coming-soon";
-import { FormationPreviewBanner } from "@/components/formation/formation-preview-banner";
 
 export const metadata: Metadata = {
   title: "Formation à l'arbitrage — 6 modules complets",
@@ -17,16 +16,17 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function FormationPage() {
-  const [published, admin] = await Promise.all([getFormationPublished(), isResponsable()]);
+  const [visibility, admin] = await Promise.all([getAllThemeVisibility(), isResponsable()]);
+  // Pas de ligne pour un thème (ou table pas encore créée) -> visible par défaut.
+  const isPublished = (slug: string) => visibility[slug] ?? true;
+  const visibleThemes = admin ? themes : themes.filter((t) => isPublished(t.slug));
 
-  if (!published && !admin) {
+  if (!admin && visibleThemes.length === 0) {
     return <FormationComingSoon />;
   }
 
   return (
-    <div>
-      {!published && admin && <FormationPreviewBanner />}
-      <div className="container-page py-16">
+    <div className="container-page py-16">
       <div className="max-w-2xl mb-14">
         <span className="text-primary font-bold text-sm uppercase tracking-wide">Formation</span>
         <h1 className="text-4xl font-black text-secondary mt-2 mb-4">Les 6 modules de formation</h1>
@@ -38,8 +38,9 @@ export default async function FormationPage() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
-        {themes.map((t) => {
+        {visibleThemes.map((t) => {
           const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[t.icon] ?? Icons.BookOpen;
+          const published = isPublished(t.slug);
           return (
             <Link
               key={t.slug}
@@ -52,9 +53,10 @@ export default async function FormationPage() {
                 <Icon className="h-7 w-7" />
               </span>
               <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <p className="text-xs font-bold text-primary">THÈME {t.number}</p>
                   <Badge variant="outline">{t.level}</Badge>
+                  {admin && !published && <Badge variant="warning">Masqué</Badge>}
                 </div>
                 <h2 className="font-bold text-secondary text-lg mb-2 group-hover:text-primary transition-colors">
                   {t.title}
@@ -72,7 +74,6 @@ export default async function FormationPage() {
             </Link>
           );
         })}
-        </div>
       </div>
     </div>
   );

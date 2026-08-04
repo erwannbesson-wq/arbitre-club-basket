@@ -46,32 +46,6 @@ export const theme1: Theme = {
       },
     },
     {
-      id: "materiel",
-      title: "2. Le matériel réglementaire",
-      content: [
-        "Le ballon de basket homologué en compétition senior masculine est de taille 7 (circonférence 74,9 à 78 cm, poids 567 à 650 g), tandis que la compétition féminine senior utilise une taille 6 (circonférence 72,4 à 73,7 cm). Les catégories jeunes (poussins, benjamins) utilisent généralement une taille 5, voire 3 pour le mini-basket.",
-        "Chaque joueur porte un maillot numéroté de manière visible dans le dos et sur la poitrine. Les numéros autorisés en FIBA vont de 0, 00 à 99. Deux joueurs d'une même équipe ne peuvent pas porter le même numéro. Les équipements dangereux (bijoux, attelles rigides non protégées, casques durs) sont interdits ; l'arbitre effectue un contrôle visuel avant chaque match.",
-        "La table de marque dispose d'un chronomètre de jeu, d'un appareil des 24 secondes (si le gymnase en est équipé — ce n'est pas systématique en club), d'une feuille de marque (ou logiciel FFBB), et de panneaux de fautes d'équipe. Le matériel de la table de marque conditionne directement le travail de l'arbitre : c'est avec elle qu'il coordonne les arrêts de jeu, les fautes, et les remplacements.",
-        "Le panneau et le cercle doivent répondre à des normes strictes de rigidité et de fixation pour la sécurité des joueurs, en particulier lors des dunks ou des contacts avec la structure.",
-        "Précision (Art. 1) : chaque fois que le règlement mentionne un « commissaire », cela s'applique désormais aussi au « délégué technique ». Peu d'impact au niveau club, où ces fonctions ne sont généralement pas présentes.",
-      ],
-      newRuleBoxes: [
-        {
-          article: "Art. 4.3 — Tenues",
-          motif: "La suppression de l'obligation de rendre les chaussettes visibles/uniformes reflète les réalités pratiques de l'équipement moderne et réduit les interruptions administratives.",
-          points: [
-            "Maillots de la même couleur dominante devant/derrière (comme les shorts), manches courtes uniquement, maillot rentré dans le short. Les tenues « tout-en-un » sont autorisées.",
-            "Chaussettes de la même couleur dominante pour tous les membres de l'équipe (l'exigence stricte de visibilité est assouplie).",
-          ],
-        },
-      ],
-      retainBox: {
-        title: "À retenir",
-        content:
-          "Avant chaque rencontre, l'arbitre principal contrôle le terrain, les paniers, les ballons homologués et l'équipement des joueurs. Ce contrôle fait partie intégrante de sa responsabilité et sera détaillé dans le thème 5.",
-      },
-    },
-    {
       id: "temps-de-jeu",
       title: "3. La structure du temps de jeu",
       content: [
